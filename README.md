@@ -1,10 +1,22 @@
 # TinySweeper
 
-A 7 KiB Minesweeper for 64-bit Windows. One portable executable, written in Rust with the native Windows API. No installer, external assets or third-party crates.
+A small native Minesweeper written in Rust for Windows and Linux x86-64. No third-party Rust crates, bundled fonts or game engine.
+
+## [Download the latest release](https://github.com/Luka-Beradze/TinySweeper/releases/latest)
+
+| Platform | Download | Requirements |
+| --- | --- | --- |
+| Windows 10 or 11 | [TinySweeper.exe](https://github.com/Luka-Beradze/TinySweeper/releases/latest/download/TinySweeper.exe) | Run directly. The executable is unsigned. |
+| Linux | [TinySweeper-linux-x86_64.tar.gz](https://github.com/Luka-Beradze/TinySweeper/releases/latest/download/TinySweeper-linux-x86_64.tar.gz) | glibc 2.35 or newer, libX11 and X11 or XWayland |
+
+On Linux, open a terminal in the download folder and run
+
+    tar -xzf TinySweeper-linux-x86_64.tar.gz
+    ./TinySweeper
+
+The archive preserves the executable bit. Debian and Ubuntu supply libX11 in the libx11-6 package.
 
 ## Play
-
-Download **[TinySweeper.exe](https://github.com/Luka-Beradze/TinySweeper/releases/latest/download/TinySweeper.exe)** and run it on Windows 10 or 11 (x64). The executable is unsigned. The source archives are for building the game yourself.
 
 Clear the 71 safe squares on a 9 × 9 board. The first click and its neighbors are always safe. A number counts mines in the surrounding eight squares.
 
@@ -19,16 +31,21 @@ The counter shows how many of your 10 flags remain. Incorrect flags can lead to 
 
 ## Build from source
 
-Install stable Rust for x86_64-pc-windows-msvc with [rustup](https://rustup.rs/) and the Visual Studio Build Tools with Desktop development with C++ and the Windows SDK. In PowerShell, from the project folder, run
+Install stable Rust with [rustup](https://rustup.rs/). Run cargo test to check the game rules.
 
-    cargo test
+**Windows x64** requires the MSVC toolchain, Visual Studio Build Tools with Desktop development with C++ and the Windows SDK.
+
     cargo rustc --release -- -C linker=rust-lld.exe
 
-The result is in target/release/TinySweeper.exe. The 7,168-byte build used Rust 1.100.1. Size can vary with the toolchain. A regular cargo build --release also works with the MSVC linker.
+**Linux x86-64** requires a C linker and the X11 development headers and libraries. On Ubuntu or Debian run
 
-## How it stays small
+    sudo apt install build-essential libx11-dev
+    cargo build --release
 
-The release build skips the Rust standard library and C runtime. Windows handles the window, text and drawing. Each square uses one byte for its count and state. The app waits for window messages between clicks.
+Look in target/release for the executable.
 
-The board logic and tests live in game.rs. The native interface in main.rs targets 64-bit Windows only.
+## Size and memory
 
+The Windows 1.1 build is 7,680 bytes with its embedded icon. The executable size depends on the linker and toolchain. Release builds skip the Rust standard library. The board uses one byte per square, plus three bytes for game state. The operating system allocates additional memory for the process, stack, graphics, fonts and window. Some memory pages are shared with other processes.
+
+The game rules and tests live in game.rs. The Win32 interface in main.rs and X11 interface in linux.rs use the same pixel art from icon.rs. Both wait for window events between moves.

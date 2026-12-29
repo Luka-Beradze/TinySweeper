@@ -2,7 +2,10 @@
 #![windows_subsystem = "windows"]
 #![allow(non_snake_case)]
 include!("game.rs");
-#[cfg(not(test))]
+#[cfg(all(not(test), target_os = "linux"))]
+#[path = "linux.rs"]
+mod ui;
+#[cfg(all(not(test), windows))]
 mod ui {
     use super::*;
     type H = isize;
@@ -21,6 +24,7 @@ mod ui {
     #[link(name = "user32")]
     extern "system" {
         fn RegisterClassA(c: &Class) -> u16;
+        fn LoadIconA(h: H, id: usize) -> H;
         fn LoadCursorA(h: H, id: usize) -> H;
         fn AdjustWindowRect(r: &mut [i32; 4], style: u32, menu: i32) -> i32;
         fn CreateWindowExA(
@@ -208,7 +212,7 @@ mod ui {
             proc,
             extra: 0,
             instance,
-            icon: 0,
+            icon: LoadIconA(instance, 1),
             cursor: LoadCursorA(0, 32512),
             bg: 0,
             menu: 0,
